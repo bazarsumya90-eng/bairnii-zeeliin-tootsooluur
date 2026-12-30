@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Байрны зээлийн тооцоолуур</title>
+<meta name="claude:search" content="Орон сууцны зээлийн тооцоолуур. Хуримтлал, урьдчилгааны хувь, хүү, хугацаагаа оруулахад авч болох байрны үнэ, банкны зээл, сарын төлбөрийг харуулна. Mortgage calculator in Mongolian.">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#132a3a;--mute:#546a78;--line:#cbd8e0;--acc:#0b63a8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b24;--card:#182833;--ink:#e6eff4;--mute:#9db2bf;--line:#31495a;--acc:#62b4f0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b24;--card:#182833;--ink:#e6eff4;--mute:#9db2bf;--line:#31495a;--acc:#62b4f0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:20px}
+main{max-width:34rem;margin:auto}
+h1{font-size:1.5rem;line-height:1.2}
+label{display:block;margin:14px 0 4px;color:var(--mute)}
+input,select{width:100%;padding:11px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+output{display:block;margin-top:22px;background:var(--card);border-top:4px solid var(--acc);padding:16px}
+.big{font-size:2rem;font-weight:700;color:var(--acc)}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:12px 0 0}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600}
+p{color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Ямар үнэтэй байр авч болох вэ?</h1>
+<label for="m">Урьдчилгаанд өгөх мөнгө (₮)</label>
+<input id="m" inputmode="numeric" value="20,000,000">
+<label for="s">Өрхийн сарын орлого, татварын өмнөх (₮)</label>
+<input id="s" inputmode="numeric" value="2,000,000">
+<label for="b">Одоо төлж буй бусад зээлийн сарын төлбөр (₮)</label>
+<input id="b" inputmode="numeric" value="0">
+<label for="t">Зээлийн төрөл</label>
+<select id="t">
+<option value="30,6,30,150">6% хөтөлбөр (30% урьдчилгаа)</option>
+<option value="15,6,30,150">6% хүүтэй, 15% урьдчилгаа (боломжтой эсэхийг банкнаас асуу)</option>
+<option value="15,8,30,0">8% хүүтэй (15% урьдчилгаа, жишээ нөхцөл)</option>
+<option value="30,17,20,0">Банкны энгийн зээл (жишээ хүү)</option>
+</select>
+<label for="d">Урьдчилгаа (%)</label><input id="d" type="number" min="1" max="100">
+<label for="r">Жилийн хүү (%)</label><input id="r" type="number" min="0" step="0.1">
+<label for="y">Хугацаа (жил)</label><input id="y" type="number" min="1" max="30">
+<label for="c">Зээлийн дээд хэмжээ (₮, 0 бол хязгааргүй)</label><input id="c" inputmode="numeric">
+<output id="o" aria-live="polite"></output>
+<p>Ойролцоо тооцоо. Сар бүр тэнцүү төлнө гэж бодсон. Шимтгэл, даатгал, үнэлгээний зардал ороогүй. 6% хөтөлбөрт талбай 80 м²-аас ихгүй байх зэрэг шалгуур бий.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,+$(id).value.replace(/[^\d.]/g,'')||0);
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' ₮';
+function calc(){
+  const m=num('m'),d=Math.min(100,num('d'))/100,r=num('r')/1200,n=Math.round(num('y')*12),cap=num('c');
+  if(!m||!d||!n){$('o').textContent='Мөнгө, урьдчилгааны хувь, хугацаагаа оруулна уу.';return}
+  const s=num('s'),room=Math.max(0,s*0.45-num('b'));
+  let loan=m/d-m,why='Хуримтлал тань байрны үнийг хязгаарлаж байна.';
+  if(cap>0&&loan>cap){loan=cap;why='Зээлийн дээд хэмжээ байрны үнийг хязгаарлаж байна.'}
+  const byIncome=r?room*(1-Math.pow(1+r,-n))/r:room*n;
+  if(s&&loan>byIncome){loan=byIncome;why='Орлого тань байрны үнийг хязгаарлаж байна.'}
+  const price=m+loan;
+  const pay=r?loan*r/(1-Math.pow(1+r,-n)):loan/n;
+  $('o').innerHTML=`Авч болох байрны дээд үнэ<div class="big">${fmt(price)}</div><dl>
+<dt>Өөрийн мөнгө</dt><dd>${fmt(m)}</dd>
+<dt>Банкнаас авах зээл</dt><dd>${fmt(loan)} (${(loan/price*100).toFixed(1)}%)</dd>
+<dt>Сарын төлбөр</dt><dd>${fmt(pay)}</dd>
+<dt>Нийт төлөх хүү</dt><dd>${fmt(pay*n-loan)}</dd>
+<dt>Өрхийн доод орлого (татварын өмнөх, 45% дүрмээр)</dt><dd>${fmt((pay+num('b'))/0.45)}</dd></dl><p>${why}</p>`;
+}
+function preset(){
+  const [d,r,y,c]=$('t').value.split(',');
+  $('d').value=d;$('r').value=r;$('y').value=y;$('c').value=(c*1e6).toLocaleString('en-US');calc();
+}
+$('t').onchange=preset;
+['m','s','b','d','r','y','c'].forEach(i=>$(i).oninput=calc);
+$('t').selectedIndex=1;preset();
+</script>
+</body>
+</html>
